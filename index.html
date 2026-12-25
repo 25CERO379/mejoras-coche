@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taller de proyectos</title>
+<meta name="claude:search" content="App para planear mejoras de un coche: sube una foto, elige body kits y piezas de motor reales y calcula el presupuesto estimado del proyecto.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#ECE9E2; --ink:#171614; --graphite:#57534D; --line:#CFC9BC;
+  --card:#F7F5F0; --signal:#E4501B; --ok:#2F6B4F; --warn:#9A5B00;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#141311; --ink:#EEEBE4; --graphite:#A9A398; --line:#3A3833;
+    --card:#1D1C19; --signal:#FF7A4D; --ok:#7CC4A0; --warn:#E8B45C;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#141311; --ink:#EEEBE4; --graphite:#A9A398; --line:#3A3833;
+  --card:#1D1C19; --signal:#FF7A4D; --ok:#7CC4A0; --warn:#E8B45C;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Archivo",system-ui,sans-serif;font-size:16px;line-height:1.5}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 56px}
+header{padding-bottom:24px;border-bottom:2px solid var(--ink);margin-bottom:28px}
+h1{margin:0;font-size:clamp(2.4rem,7vw,4.6rem);font-weight:800;font-stretch:72%;letter-spacing:-.01em;line-height:.95}
+header p{margin:12px 0 0;color:var(--graphite);max-width:52ch}
+
+.layout{display:grid;gap:32px}
+@media (min-width:920px){.layout{grid-template-columns:1fr 340px;align-items:start}
+  .project{position:sticky;top:24px}}
+
+h2{font-size:1.25rem;font-weight:700;margin:0 0 14px;font-stretch:88%}
+.step-title{display:flex;align-items:baseline;gap:10px}
+.step-title span{color:var(--signal);font-weight:800}
+
+.car{display:grid;gap:16px;margin-bottom:40px}
+@media (min-width:600px){.car{grid-template-columns:1fr 1fr}}
+.drop{position:relative;display:grid;place-items:center;min-height:220px;border:1.5px dashed var(--graphite);background:var(--card);cursor:pointer;overflow:hidden}
+.drop:hover{border-color:var(--ink)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.drop img{width:100%;height:100%;max-height:340px;object-fit:cover;display:block}
+.drop .empty{text-align:center;padding:24px;color:var(--graphite)}
+.drop .empty strong{display:block;color:var(--ink);font-size:1.05rem;margin-bottom:4px}
+.field{display:grid;gap:8px;align-content:start}
+.field label{font-weight:600}
+.field input{padding:12px 14px;border:1.5px solid var(--line);background:var(--card);border-radius:0}
+.field input:focus{border-color:var(--ink);outline:none}
+.note{font-size:.88rem;color:var(--graphite);margin:0}
+
+.tabs{display:flex;gap:0;border-bottom:1.5px solid var(--line);margin-bottom:20px}
+.tabs button{background:none;border:0;padding:12px 18px 12px 0;margin-right:22px;cursor:pointer;color:var(--graphite);font-weight:600;font-size:1rem;border-bottom:3px solid transparent;margin-bottom:-1.5px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--signal)}
+
+.grid{display:grid;gap:14px}
+@media (min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+.part{background:var(--card);border:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:10px}
+.part.on{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--signal)}
+.brand{font-size:.8rem;font-weight:700;color:var(--graphite);letter-spacing:.02em}
+.part h3{margin:0;font-size:1.12rem;font-weight:700;font-stretch:90%;line-height:1.2}
+.part p{margin:0;color:var(--graphite);font-size:.95rem}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem;color:var(--ink)}
+.meta b{font-weight:700}
+.compat{font-size:.85rem;color:var(--graphite);border-top:1px solid var(--line);padding-top:10px}
+.part button{margin-top:auto;align-self:flex-start;padding:10px 16px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;font-weight:600}
+.part button:hover{background:var(--ink);color:var(--paper)}
+.part button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+
+.project{background:var(--card);border:1.5px solid var(--ink);padding:20px}
+.project ul{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:10px}
+.project li{display:flex;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line);font-size:.95rem}
+.project li small{display:block;color:var(--graphite)}
+.project li button{background:none;border:0;color:var(--graphite);text-decoration:underline;cursor:pointer;font-size:.85rem;padding:0;white-space:nowrap}
+.empty-list{color:var(--graphite);font-size:.95rem;margin:0 0 16px}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 14px;padding-top:4px}
+.total strong{font-size:1.6rem;font-weight:800;font-stretch:80%}
+.total span{font-size:.85rem;color:var(--graphite)}
+.warnings{display:grid;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.warnings li{font-size:.9rem;border-left:3px solid var(--warn);padding:4px 0 4px 10px}
+.project textarea{width:100%;min-height:90px;padding:10px 12px;border:1.5px solid var(--line);background:var(--paper);resize:vertical;border-radius:0}
+.project textarea:focus{outline:none;border-color:var(--ink)}
+.clear{margin-top:12px;background:none;border:0;color:var(--graphite);text-decoration:underline;cursor:pointer;padding:0}
+
+footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);font-size:.88rem;color:var(--graphite);max-width:80ch}
+
+@media (prefers-reduced-motion: no-preference){
+  .part button{transition:background .15s,color .15s}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Taller de proyectos</h1>
+    <p>Sube una foto de tu coche, elige body kits y mejoras de motor reales y calcula cuánto costaría tu proyecto.</p>
+  </header>
+
+  <div class="layout">
+    <main>
+      <section aria-labelledby="s1">
+        <div class="step-title"><span>1</span><h2 id="s1">Tu coche</h2></div>
+        <div class="car">
+          <div class="drop" id="drop">
+            <input type="file" id="photo" accept="image/*" aria-label="Subir una foto de tu coche">
+            <div class="empty" id="emptyBox">
+              <strong>Sube una foto de tu coche</strong>
+              Pulsa aquí para elegir una imagen de tu galería.
+            </div>
+            <img id="preview" alt="Foto de tu coche" hidden>
+          </div>
+          <div class="field">
+            <label for="model">Marca y modelo</label>
+            <input id="model" placeholder="Ej.: Toyota GT86 2014" autocomplete="off">
+            <p class="note">Sirve para tu referencia. Revisa siempre que cada pieza sea compatible con tu versión exacta.</p>
+            <p class="note">La foto se queda en tu dispositivo: no se sube a ningún servidor.</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="s2">
+        <div class="step-title"><span>2</span><h2 id="s2">Elige las mejoras</h2></div>
+        <div class="tabs" role="tablist">
+          <button role="tab" id="t-carroceria" aria-selected="true" aria-controls="catalog" data-tab="carroceria">Carrocería</button>
+          <button role="tab" id="t-motor" aria-selected="false" aria-controls="catalog" data-tab="motor">Motor</button>
+        </div>
+        <div class="grid" id="catalog" role="tabpanel"></div>
+      </section>
+    </main>
+
+    <aside class="project" aria-labelledby="s3">
+      <h2 id="s3">Tu proyecto</h2>
+      <ul id="list"></ul>
+      <div class="total">
+        <div><span>Estimación total</span><br><strong id="total">0 €</strong></div>
+      </div>
+      <ul class="warnings" id="warnings"></ul>
+      <label for="notes" class="note" style="display:block;margin-bottom:6px">Notas del proyecto</label>
+      <textarea id="notes" placeholder="Ej.: Presupuesto máximo 5.000 €. Quiero que sea para circuito."></textarea>
+      <button class="clear" id="clear" type="button">Vaciar proyecto</button>
+    </aside>
+  </div>
+
+  <footer>
+    Precios orientativos, sin IVA y sin montaje; compruébalos con el distribuidor antes de comprar. Las reformas de carrocería, escape o turbo deben reflejarse en la ficha técnica de tu coche y pueden requerir inspección técnica (en España, reforma de vehículo en la ITV). Verifica la compatibilidad con tu modelo exacto.
+  </footer>
+</div>
+
+<script>
+const PARTS = [
+  {id:'pandem', tipo:'carroceria', marca:'Rocket Bunny', nombre:'Kit ensanchado Pandem', desc:'Ensanchado completo con paragolpes, faldones y pasos de rueda. Es el estilo stance japonés más reconocible.', nivel:'Avanzada', min:3500, max:7000, compat:'Hay un kit específico para cada plataforma. Confirma tu modelo exacto.'},
+  {id:'lw', tipo:'carroceria', marca:'Liberty Walk', nombre:'Kit de ensanchado Liberty Walk', desc:'Ensanchado extremo con arcos de rueda y paragolpes diseñados para cada modelo. Muy llamativo y muy caro.', nivel:'Avanzada', min:15000, max:40000, compat:'Requiere reforma homologada y ruedas de medida especial.'},
+  {id:'vors', tipo:'carroceria', marca:'Vorsteiner', nombre:'Kit widebody de carbono', desc:'Aerodinámica y ensanchado en fibra de carbono para deportivos de gama alta.', nivel:'Avanzada', min:8000, max:20000, compat:'Kits por modelo. Consulta disponibilidad para tu generación.'},
+  {id:'varis', tipo:'carroceria', marca:'Varis', nombre:'Kit aero japonés', desc:'Faldones, alerón y paragolpes de estilo japonés para deportivos compactos y de tracción trasera.', nivel:'Media', min:2500, max:7000, compat:'Algunos modelos requieren pintura y montaje en taller.'},
+  {id:'maxton', tipo:'carroceria', marca:'Maxton Design', nombre:'Splitter y difusor trasero', desc:'Labio frontal, faldones y difusor trasero. La entrada más sencilla al estilo deportivo.', nivel:'Básica', min:300, max:1200, compat:'Hay piezas en fibra y plástico. Algunas se montan sin pintar.'},
+  {id:'hks', tipo:'motor', marca:'HKS', nombre:'Kit de turbocompresor GT', desc:'Turbo de alto caudal con kit completo de colector y tuberías. Para subir potencia de forma seria.', nivel:'Avanzada', min:2500, max:8000, compat:'Requiere mapa de centralita y refuerzos internos del motor.', turbo:true},
+  {id:'garrett', tipo:'motor', marca:'Garrett', nombre:'Turbocompresor GTX de bolas', desc:'Turbo con rodamiento de bolas para mejor respuesta. Buena actualización sobre el turbo de serie.', nivel:'Avanzada', min:1500, max:3500, compat:'Revisa la brida y la conexión de escape de tu motor.', turbo:true},
+  {id:'cobb', tipo:'motor', marca:'Cobb Tuning', nombre:'Accessport', desc:'Herramienta para reprogramar la centralita con mapas específicos para tu motor.', nivel:'Básica', min:500, max:800, compat:'Más potencia exige combustible y refrigeración adecuados.'},
+  {id:'akra', tipo:'motor', marca:'Akrapovič', nombre:'Escape de titanio', desc:'Escape deportivo de titanio con sonido y peso reducidos.', nivel:'Media', min:1500, max:5000, compat:'Comprueba la homologación de ruido en tu país.'},
+  {id:'eventuri', tipo:'motor', marca:'Eventuri', nombre:'Admisión de carbono', desc:'Caja y tubos de admisión en fibra de carbono para un flujo de aire más directo.', nivel:'Básica', min:400, max:900, compat:'Hay versiones por motor. Verifica el modelo exacto.'},
+  {id:'injen', tipo:'motor', marca:'Injen', nombre:'Admisión de aire fría', desc:'Admisión de aire fría con filtro de algodón. Fácil de instalar y muy extendida.', nivel:'Básica', min:300, max:700, compat:'Compatible con varios motores de la misma familia.'},
+  {id:'wagner', tipo:'motor', marca:'Wagner Tuning', nombre:'Intercooler de alto rendimiento', desc:'Enfría el aire del turbo antes de entrar al motor, para más potencia estable.', nivel:'Media', min:800, max:2000, compat:'Necesita espacio frontal y tuberías adaptadas.', intercooler:true},
+  {id:'forge', tipo:'motor', marca:'Forge Motorsport', nombre:'Válvula de descarga', desc:'Protege el compresor del turbo y mejora el sonido al cerrar gas.', nivel:'Básica', min:200, max:500, compat:'Requiere tubería de admisión compatible.', turbo:true},
+  {id:'arp', tipo:'motor', marca:'ARP', nombre:'Espárragos de culata', desc:'Espárragos de alta resistencia que aguantan más presión dentro del motor.', nivel:'Avanzada', min:400, max:1200, compat:'Recomendado si subes presión de turbo.', refuerzo:true}
+];
+
+const state = {photo:null, model:'', tab:'carroceria', sel:new Set(), notes:''};
+const $ = s => document.querySelector(s);
+const eur = n => n.toLocaleString('es-ES') + ' €';
+
+function renderCatalog(){
+  const items = PARTS.filter(p => p.tipo === state.tab);
+  $('#catalog').innerHTML = items.map(p => {
+    const on = state.sel.has(p.id);
+    return `<article class="part ${on ? 'on' : ''}">
+      <div class="brand">${p.marca}</div>
+      <h3>${p.nombre}</h3>
+      <p>${p.desc}</p>
+      <div class="meta"><span>Dificultad: <b>${p.nivel}</b></span><span>Precio: <b>${eur(p.min)} – ${eur(p.max)}</b></span></div>
+      <div class="compat">${p.compat}</div>
+      <button type="button" aria-pressed="${on}" data-id="${p.id}">${on ? 'Quitar del proyecto' : 'Añadir al proyecto'}</button>
+    </article>`;
+  }).join('');
+}
+
+function renderProject(){
+  const items = PARTS.filter(p => state.sel.has(p.id));
+  $('#list').innerHTML = items.length
+    ? items.map(p => `<li><div>${p.nombre}<small>${p.marca} · ${eur(p.min)} – ${eur(p.max)}</small></div><button type="button" data-remove="${p.id}">Quitar</button></li>`).join('')
+    : '<li class="empty-list" style="border:0">Añade piezas desde el catálogo para empezar tu proyecto.</li>';
+
+  const min = items.reduce((a,p) => a + p.min, 0);
+  const max = items.reduce((a,p) => a + p.max, 0);
+  $('#total').textContent = items.length ? `${eur(min)} – ${eur(max)}` : '0 €';
+
+  const warns = [];
+  const turbos = items.filter(p => p.turbo && p.id !== 'forge');
+  if (turbos.length > 1) warns.push('Elige un solo turbocompresor. Dos turbos en el mismo motor no son compatibles.');
+  if (items.some(p => p.turbo) && !state.sel.has('arp')) warns.push('Con más presión de turbo, valora espárragos de culata reforzados (ARP).');
+  if (items.some(p => p.intercooler) && !items.some(p => p.turbo)) warns.push('El intercooler solo tiene sentido con un turbo montado.');
+  $('#warnings').innerHTML = warns.map(w => `<li>${w}</li>`).join('');
+}
+
+function render(){ renderCatalog(); renderProject(); }
+
+document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
+  state.tab = b.dataset.tab;
+  document.querySelectorAll('[data-tab]').forEach(t => t.setAttribute('aria-selected', t === b));
+  renderCatalog();
+}));
+
+$('#catalog').addEventListener('click', e => {
+  const id = e.target.closest('button')?.dataset.id;
+  if (!id) return;
+  state.sel.has(id) ? state.sel.delete(id) : state.sel.add(id);
+  render();
+});
+
+$('#list').addEventListener('click', e => {
+  const id = e.target.dataset.remove;
+  if (!id) return;
+  state.sel.delete(id);
+  render();
+});
+
+$('#photo').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  if (state.photo) URL.revokeObjectURL(state.photo);
+  state.photo = URL.createObjectURL(f);
+  const img = $('#preview');
+  img.src = state.photo;
+  img.hidden = false;
+  $('#emptyBox').hidden = true;
+});
+
+$('#model').addEventListener('input', e => { state.model = e.target.value; });
+$('#notes').addEventListener('input', e => { state.notes = e.target.value; });
+
+$('#clear').addEventListener('click', () => {
+  state.sel.clear();
+  $('#notes').value = '';
+  state.notes = '';
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
