@@ -157,11 +157,11 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);font-si
     <div class="ba">
       <figure>
         <figcaption>Antes <span>De serie</span></figcaption>
-        <img src="img/antes.jpg" alt="Coche de serie antes de las mejoras" style="width:100%;height:auto;display:block;aspect-ratio:3/2;object-fit:cover">
+        <img src="antes.jpg" alt="Coche de serie antes de las mejoras" style="width:100%;height:auto;display:block;aspect-ratio:3/2;object-fit:cover">
       </figure>
       <figure>
         <figcaption>Después <span>Ejemplo con kit aero, escape y admisión</span></figcaption>
-        <img src="img/despues.jpg" alt="Coche modificado después de las mejoras" style="width:100%;height:auto;display:block;aspect-ratio:3/2;object-fit:cover">
+        <img src="despues.jpg" alt="Coche modificado después de las mejoras" style="width:100%;height:auto;display:block;aspect-ratio:3/2;object-fit:cover">
       </figure>
     </div>
     <p class="note-small">Imágenes de ejemplo. Sube tu propia foto en el proyecto para verla en la simulación.</p>
@@ -436,7 +436,7 @@ function renderSim(){
   img.onload = () => { svgBox.hidden = true; };
   img.onerror = () => { img.hidden = true; svgBox.hidden = false; };
   img.hidden = false;
-  img.src = state.photo || 'img/despues.jpg';
+  img.src = state.photo || 'despues.jpg';
 
   $('#simChips').innerHTML = s.items.length
     ? s.items.map(p => `<li>${p.marca} · ${p.nombre}</li>`).join('')
