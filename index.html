@@ -10,9 +10,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#ECE9E2; --ink:#171614; --graphite:#57534D; --line:#CFC9BC;
-  --card:#F7F5F0; --signal:#E4501B; --ok:#2F6B4F; --warn:#9A5B00;
-  color-scheme:light;
+  --paper:#0C0C0C; --ink:#F2F0EB; --graphite:#9A9790; --line:#2C2C2A;
+  --card:#161615; --signal:#E10600; --ok:#5FBF8A; --warn:#F0B429;
+  color-scheme:dark;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -34,8 +34,8 @@ button,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--signal);outline-offset:2px}
 
 .wrap{max-width:1120px;margin:0 auto;padding:28px 20px 56px}
-header{padding-bottom:24px;border-bottom:2px solid var(--ink);margin-bottom:28px}
-h1{margin:0;font-size:clamp(2.4rem,7vw,4.6rem);font-weight:800;font-stretch:72%;letter-spacing:-.01em;line-height:.95}
+header{padding:8px 0 24px;border-bottom:4px solid var(--signal);margin-bottom:28px}
+h1{margin:0;font-size:clamp(2.8rem,9vw,6rem);font-weight:900;font-stretch:62%;letter-spacing:-.02em;line-height:.9}
 header p{margin:12px 0 0;color:var(--graphite);max-width:52ch}
 
 .layout{display:grid;gap:32px}
